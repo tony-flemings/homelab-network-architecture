@@ -43,5 +43,5 @@
 | 4 | Access | None | 99 | 99 | Admin Laptop Dock |
 | 5 | Access | None | 99 | 99 | Network Printer (`10.10.99.132`) |
 | 6 | Access | None | 99 | 99 | NAS (`10.10.99.5`) |
-| 7 | Access | None | 66 | 66 | Spare |
-| 8 | Access | None | 66 | 66 | Spare |
+| 7 | Access | None | 30 | 30 | PS5 |
+| 8 | Access | None | 30 | 30 | Office TV |
