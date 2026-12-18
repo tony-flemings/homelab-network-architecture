@@ -10,7 +10,7 @@ Sanitized reference templates and design notes for a self-hosted home network bu
 - **Isolate traffic by trust level:** Separated management, trusted devices, media/services, and IoT hardware into distinct VLANs with explicit inter-VLAN firewall policies.
 - **Consolidate compute:** Hosted core services on Proxmox VE (PVE) to simplify snapshots, rebuilds, and resource allocation.
 
-## Logical Topology (Placeholder Addressing)
+## Logical Topology
 
 | VLAN | Name | Subnet | Purpose |
 | --- | --- | --- | --- |
