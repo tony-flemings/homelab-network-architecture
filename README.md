@@ -17,6 +17,7 @@ Sanitized reference templates and design notes for a self-hosted home network bu
 | 20 | IoT | `10.10.20.0/24` | Smart-home devices with restricted outbound/inter-VLAN access |
 | 30 | Media | `10.10.30.0/24` | Media devices - Roku, TVs, Media Servers, Game Consoles |
 | 40 | Guest | `10.10.40.0/24` | A guest Internet only vlan |
+| 50 | Default | `10.10.50.0/24` | A landing spot for other traffic|
 | 55 | Trusted | `10.10.55.0/24` | Workstations and personal devices |
 | 66 | Quarantine | `10.10.66.0/24` | Devices in for repair, inspection |
 | 99 | Management | `10.10.99.0/24` | Router, hypervisor, and admin access |  
