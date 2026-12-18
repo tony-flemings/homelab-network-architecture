@@ -1,3 +1,4 @@
+# openwrt/dhcp
 config dnsmasq
 	option port '0'
 	option domainneeded '1'
