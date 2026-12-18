@@ -1,0 +1,25 @@
+# Local DNS records (Placeholder Addressing — RFC 8375 home.arpa)
+10.10.99.1 router.home.arpa
+10.10.99.3 pve-storage.home.arpa
+10.10.99.5 nas-01.home.arpa
+10.10.99.6 iot-bridge.home.arpa
+10.10.99.7 sw-core.home.arpa
+10.10.99.8 sw-access-01.home.arpa
+10.10.99.9 sw-access-02.home.arpa
+10.10.99.10 sw-access-03.home.arpa
+10.10.99.11 pihole.home.arpa
+10.10.99.50 admin-laptop-eth.home.arpa
+10.10.99.51 admin-laptop-wifi.home.arpa
+10.10.99.132 printer-01.home.arpa
+10.10.50.2 ap-01.home.arpa
+10.10.30.12 media-server.home.arpa
+10.10.30.14 media-automation.home.arpa
+10.10.55.13 sync.home.arpa
+10.10.55.15 photos.home.arpa
+10.10.55.20 db.home.arpa
+10.10.55.21 web.home.arpa
+10.10.55.22 llm.home.arpa
+10.10.55.31 git.home.arpa
+10.10.55.70 workstation.home.arpa
+10.10.55.71 homeassistant.home.arpa
+10.10.55.249 analytics.home.arpa
