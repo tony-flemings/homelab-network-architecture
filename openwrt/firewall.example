@@ -1,0 +1,573 @@
+# openwrt/firewall
+###############################################################################
+# 1. CORE SYSTEM DEFAULTS
+###############################################################################
+config defaults
+	option syn_flood '1'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+
+###############################################################################
+# 2. ZONE DEFINITIONS
+# Subnet Mappings Reference (Placeholder Addressing):
+# 20: iot          | 30: media      | 40: guest       | 50: lan
+# 55: trusted      | 66: quarantine | 99: mgmt
+###############################################################################
+config zone
+	option name 'lan'
+	list network 'lan'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+
+config zone
+	option name 'wan'
+	list network 'wan'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	option masq '1'
+	option mtu_fix '1'
+
+config zone
+	option name 'nlan'
+	list network 'nlan'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+	option masq '1'
+
+config zone
+	option name 'mgmt'
+	list network 'mgmt'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+
+config zone
+	option name 'trusted'
+	list network 'trusted'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+
+config zone
+	option name 'media'
+	list network 'media'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+
+config zone
+	option name 'quarantine'
+	list network 'quarantine'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+
+config zone
+	option name 'iot'
+	list network 'iot'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+
+config zone
+	option name 'guest'
+	list network 'guest'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+
+###############################################################################
+# 3. GLOBAL WAN INTERNET FORWARDING MAPS
+###############################################################################
+config forwarding
+	option src 'lan'
+	option dest 'wan'
+
+config forwarding
+	option src 'mgmt'
+	option dest 'wan'
+
+config forwarding
+	option src 'trusted'
+	option dest 'wan'
+
+config forwarding
+	option src 'guest'
+	option dest 'wan'
+
+config forwarding
+	option src 'iot'
+	option dest 'wan'
+
+config forwarding
+	option src 'media'
+	option dest 'wan'
+
+###############################################################################
+# 4. GLOBAL INBOUND SYSTEM RULES (WAN / BOOTSTRAP / ICMP)
+###############################################################################
+config rule
+	option name 'Allow-DHCP-Renew'
+	option src 'wan'
+	option proto 'udp'
+	option dest_port '68'
+	option family 'ipv4'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-Ping'
+	option src 'wan'
+	option proto 'icmp'
+	option icmp_type 'echo-request'
+	option family 'ipv4'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-IGMP'
+	option src 'wan'
+	option proto 'igmp'
+	option family 'ipv4'
+	option target 'ACCEPT'
+
+###############################################################################
+# 5. LAN -> MGMT PORT RESTRICTIONS
+###############################################################################
+config rule
+	option name 'Block-LAN-FTP-to-Mgmt'
+	option src 'lan'
+	option dest 'mgmt'
+	option proto 'tcp'
+	option dest_port '21'
+	option target 'REJECT'
+
+config rule
+	option name 'Block-LAN-Printers-to-Mgmt'
+	option src 'lan'
+	option dest 'mgmt'
+	option proto 'tcp'
+	list dest_port '515'
+	list dest_port '9100'
+	option target 'REJECT'
+
+config rule
+	option name 'Block-LAN-Squid-to-Mgmt'
+	option src 'lan'
+	option dest 'mgmt'
+	option proto 'tcp'
+	option dest_port '3128'
+	option target 'REJECT'
+
+config rule
+	option name 'Block-LAN-Elasticsearch-to-Mgmt'
+	option src 'lan'
+	option dest 'mgmt'
+	option proto 'tcp'
+	option dest_port '9200'
+	option target 'REJECT'
+
+###############################################################################
+# 6. USER RULE SETS BY SERVICE & SOURCE ZONE
+# Workstation Fleet Placeholder MAC Reference:
+# Desktop Ethernet: 02:00:00:00:55:70 | Desktop WiFi: 02:00:00:00:55:72
+# Laptop Ethernet:  02:00:00:00:99:50 | Laptop WiFi:  02:00:00:00:99:51
+###############################################################################
+
+# --- A. Router & Infrastructure Management ---
+config rule
+	option name 'Allow-Admin-Laptop-To-Router-Management'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	list dest_port '22'
+	list dest_port '80'
+	list dest_port '443'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-Admin-Laptop-To-AP-Management'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'lan'
+	option dest_ip '10.10.50.2'
+	list dest_port '22'
+	list dest_port '80'
+	list dest_port '443'
+	option proto 'tcp'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-HA-To-Router-Ubus'
+	option src 'trusted'
+	option src_ip '10.10.55.71'
+	option proto 'tcp'
+	list dest_port '80'
+	list dest_port '443'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Mgmt-Runner-To-Gitea-Server'
+	option src 'mgmt'
+	option src_ip '10.10.99.6'
+	option dest 'trusted'
+	option dest_ip '10.10.55.31'
+	option proto 'tcp'
+	option dest_port '3000'
+	option target 'ACCEPT'
+
+# --- B. Home Assistant & Media ---
+config rule
+	option name 'Smart-Laptop-To-HA'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'trusted'
+	option dest_ip '10.10.55.71'
+	option proto 'tcp udp'
+	list dest_port '80'
+	list dest_port '8123'
+	option target 'ACCEPT'
+
+config rule
+	option name 'HA-To-Media-TVs'
+	option src 'trusted'
+	option src_ip '10.10.55.71'
+	option dest 'media'
+	list dest_ip '10.10.30.105'
+	list dest_ip '10.10.30.149'
+	option proto 'tcp'
+	list dest_port '7345'
+	list dest_port '8001'
+	list dest_port '8002'
+	list dest_port '8060'
+	list dest_port '9000'
+	list dest_port '9197'
+	option target 'ACCEPT'
+
+config rule
+	option name 'MediaVM-Laptop-To-Plex'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	option dest 'media'
+	option dest_ip '10.10.30.12'
+	option proto 'tcp udp'
+	option dest_port '32400'
+	option target 'ACCEPT'
+
+config rule
+	option name 'HA-To-Proxmox-RAID-NFS'
+	option src 'trusted'
+	option src_ip '10.10.55.71'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.3'
+	option proto 'tcp'
+	option dest_port '2049'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Cync-IoT-To-CyncLAN'
+	option src 'iot'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.6'
+	option proto 'tcp'
+	option dest_port '23779'
+	option target 'ACCEPT'
+
+config rule
+	option name 'CyncLAN-To-HA-MQTT'
+	option src 'mgmt'
+	option src_ip '10.10.99.6'
+	option dest 'trusted'
+	option dest_ip '10.10.55.71'
+	option proto 'tcp'
+	option dest_port '1883'
+	option target 'ACCEPT'
+
+config rule
+	option name 'TuyaMQTT-To-IoT-Bulbs'
+	option src 'mgmt'
+	option src_ip '10.10.99.6'
+	option dest 'iot'
+	option proto 'tcp'
+	option dest_port '6668'
+	option target 'ACCEPT'
+
+# --- C. Laptop SSH Access (Consolidated) ---
+config rule
+	option name 'SSH-Laptop-To-Trusted-Hosts'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'trusted'
+	list dest_ip '10.10.55.13'
+	list dest_ip '10.10.55.15'
+	list dest_ip '10.10.55.20'
+	list dest_ip '10.10.55.21'
+	list dest_ip '10.10.55.31'
+	list dest_ip '10.10.55.70'
+	list dest_ip '10.10.55.249'
+	list dest_ip '10.10.55.71'
+	option proto 'tcp'
+	option dest_port '22'
+	option target 'ACCEPT'
+
+config rule
+	option name 'SSH-Laptop-To-Media-Hosts'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'media'
+	list dest_ip '10.10.30.12'
+	list dest_ip '10.10.30.14'
+	option proto 'tcp'
+	option dest_port '22'
+	option target 'ACCEPT'
+
+config rule
+	option name 'SSH-Laptop-To-LAN-Hosts'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'lan'
+	list dest_ip '10.10.50.2'
+	option proto 'tcp'
+	option dest_port '22'
+	option target 'ACCEPT'
+
+# --- D. Management GUI Access ---
+config rule
+	option name 'GUI-Laptop-To-Immich'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'trusted'
+	option dest_ip '10.10.55.15'
+	option proto 'tcp'
+	option dest_port '2283'
+	option target 'ACCEPT'
+
+config rule
+	option name 'GUI-Laptop-To-Gitea'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'trusted'
+	option dest_ip '10.10.55.31'
+	option proto 'tcp'
+	option dest_port '3000'
+	option target 'ACCEPT'
+
+config rule
+	option name 'GUI-Laptop-To-Syncthing'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'trusted'
+	option dest_ip '10.10.55.13'
+	option proto 'tcp udp'
+	option dest_port '8384'
+	option target 'ACCEPT'
+
+config rule
+	option name 'GUI-Laptop-To-OpenWebUI'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'trusted'
+	option dest_ip '10.10.55.70'
+	option proto 'tcp udp'
+	option dest_port '3000'
+	option target 'ACCEPT'
+
+config rule
+	option name 'GUI-Laptop-To-Vaultwarden'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'trusted'
+	option dest_ip '10.10.55.21'
+	option proto 'tcp'
+	list dest_port '80'
+	list dest_port '443'
+	option target 'ACCEPT'
+	
+config rule
+	option name 'APP-Laptop-To-Postgres'
+	option src 'mgmt'
+	list src_ip '10.10.99.50'
+	list src_ip '10.10.99.51'
+	list src_mac '02:00:00:00:99:50'
+	list src_mac '02:00:00:00:99:51'
+	option dest 'trusted'
+	option dest_ip '10.10.55.20'
+	option proto 'tcp'
+	list dest_port '5432'
+	option target 'ACCEPT'
+###############################################################################
+
+7. DNS ENFORCEMENT & LEAK PREVENTION (PI-HOLE + UNBOUND AT 10.10.99.11)
+
+###############################################################################
+
+--- A. Allow Inter-Zone DNS to Pi-hole ---
+
+config rule
+	option name 'DNS-Trusted-To-Pihole'
+	option src 'trusted'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option proto 'tcp udp'
+	option dest_port '53'
+	option target 'ACCEPT'
+	
+config rule
+	option name 'DNS-Media-To-Pihole'
+	option src 'media'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option proto 'tcp udp'
+	option dest_port '53'
+	option target 'ACCEPT'
+	
+config rule
+	option name 'DNS-Guest-To-Pihole'
+	option src 'guest'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option proto 'tcp udp'
+	option dest_port '53'
+	option target 'ACCEPT'
+	
+config rule
+	option name 'DNS-IoT-To-Pihole'
+	option src 'iot'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option proto 'tcp udp'
+	option dest_port '53'
+	option target 'ACCEPT'
+	
+config rule
+	option name 'DNS-LAN-To-Pihole'
+	option src 'lan'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option proto 'tcp udp'
+	option dest_port '53'
+	option target 'ACCEPT'
+
+--- B. Hijack & Redirect Rogue Port 53 Traffic to Pi-hole ---
+
+config redirect
+	option name 'Force-DNS-Trusted'
+	option src 'trusted'
+	option src_dip '!10.10.99.11'
+	option proto 'tcp udp'
+	option src_dport '53'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option dest_port '53'
+	option target 'DNAT'
+	
+config redirect
+	option name 'Force-DNS-IoT'
+	option src 'iot'
+	option src_dip '!10.10.99.11'
+	option proto 'tcp udp'
+	option src_dport '53'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option dest_port '53'
+	option target 'DNAT'
+	
+config redirect
+	option name 'Force-DNS-Guest'
+	option src 'guest'
+	option src_dip '!10.10.99.11'
+	option proto 'tcp udp'
+	option src_dport '53'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option dest_port '53'
+	option target 'DNAT'
+	
+config redirect
+	option name 'Force-DNS-Media'
+	option src 'media'
+	option src_dip '!10.10.99.11'
+	option proto 'tcp udp'
+	option src_dport '53'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option dest_port '53'
+	option target 'DNAT'
+	
+config redirect
+	option name 'Force-DNS-LAN'
+	option src 'lan'
+	option src_dip '!10.10.99.11'
+	option proto 'tcp udp'
+	option src_dport '53'
+	option dest 'mgmt'
+	option dest_ip '10.10.99.11'
+	option dest_port '53'
+	option target 'DNAT'
+
+--- C. Prevent Asymmetric Routing on Redirected DNS ---
+
+config nat
+	option name 'Masquerade-Redirected-DNS'
+	option src 'mgmt'
+	option dest_ip '10.10.99.11'
+	option proto 'tcp udp'
+	option dest_port '53'
+	option target 'MASQUERADE'
+
+--- D. Block External DNS-over-TLS (853) & Direct Port 53 Except Pi-hole ---
+
+config rule
+	option name 'Block-External-DoT'
+	option family 'ipv4'
+	option src '*'
+	option src_ip '!10.10.99.11'
+	option dest 'wan'
+	option proto 'tcp udp'
+	option dest_port '853'
+	option target 'REJECT'
+	
+config rule
+	option name 'Block-Direct-WAN-DNS'
+	option family 'ipv4'
+	option src '*'
+	option src_ip '!10.10.99.11'
+	option dest 'wan'
+	option proto 'tcp udp'
+	option dest_port '53'
+	option target 'REJECT'
