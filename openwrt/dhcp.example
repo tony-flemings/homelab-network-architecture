@@ -1,0 +1,207 @@
+config dnsmasq
+	option port '0'
+	option domainneeded '1'
+	option rebind_protection '1'
+	option rebind_localhost '1'
+	option authoritative '1'
+	option readethers '1'
+	option leasefile '/tmp/dhcp.leases'
+	option resolvfile '/tmp/resolv.conf.d/resolv.conf.auto'
+	option localservice '1'
+	option cachesize '0'
+	option expandhosts '0'
+
+config dhcp 'lan'
+	option interface 'lan'
+	option start '100'
+	option limit '150'
+	option leasetime '12h'
+	option dhcpv4 'server'
+	option dhcpv6 'relay'
+	option ra 'relay'
+	option force '1'
+	option ndp 'relay'
+	list dhcp_option '6,10.10.99.11'
+
+config dhcp 'wan'
+	option interface 'wan'
+	option ignore '1'
+
+config dhcp 'wan6'
+	option interface 'wan6'
+	option ra 'relay'
+	option dhcpv6 'relay'
+	option ndp 'relay'
+	option master '1'
+
+config dhcp 'iot'
+	option interface 'iot'
+	option start '100'
+	option limit '100'
+	option leasetime '12h'
+	list dhcp_option '6,10.10.99.11'
+
+config dhcp 'media'
+	option interface 'media'
+	option start '100'
+	option limit '100'
+	option leasetime '12h'
+	list dhcp_option '6,10.10.99.11'
+
+config host
+	option name 'media-server.home.arpa'
+	option mac '02:00:00:00:30:12'
+	option ip '10.10.30.12'
+	option leasetime '12h'
+	option interface 'media'
+
+config host
+	option name 'media-automation.home.arpa'
+	option mac '02:00:00:00:30:14'
+	option ip '10.10.30.14'
+	option leasetime '12h'
+	option interface 'media'
+
+config host
+	option name 'streaming-player-01'
+	option ip '10.10.30.105'
+	option mac '02:00:00:00:30:a5'
+
+config dhcp 'guest'
+	option interface 'guest'
+	option start '100'
+	option limit '100'
+	option leasetime '12h'
+	list dhcp_option '6,10.10.99.11'
+
+config dhcp 'trusted'
+	option interface 'trusted'
+	option start '20'
+	option limit '100'
+	option leasetime '12h'
+	option dhcpv4 'server'
+	list dhcp_option '6,10.10.99.11'
+
+config host
+	option name 'git.home.arpa'
+	option mac '02:00:00:00:55:31'
+	option ip '10.10.55.31'
+	option leasetime '12h'
+	option interface 'trusted'
+
+config host
+	option name 'db.home.arpa'
+	option mac '02:00:00:00:55:20'
+	option ip '10.10.55.20'
+	option leasetime '12h'
+	option interface 'trusted'
+
+config host
+	option name 'photos.home.arpa'
+	option mac '02:00:00:00:55:15'
+	option ip '10.10.55.15'
+	option leasetime '12h'
+	option interface 'trusted'
+
+config host
+	option name 'web.home.arpa'
+	option mac '02:00:00:00:55:21'
+	option ip '10.10.55.21'
+	option leasetime '12h'
+	option interface 'trusted'
+
+config host
+	option name 'llm.home.arpa'
+	option mac '02:00:00:00:55:22'
+	option ip '10.10.55.22'
+	option leasetime '12h'
+	option interface 'trusted'
+
+config host
+	option name 'analytics.home.arpa'
+	option mac '02:00:00:00:55:f9'
+	option ip '10.10.55.249'
+	option leasetime '12h'
+	option interface 'trusted'
+
+config host
+	option name 'workstation.home.arpa'
+	option mac '02:00:00:00:55:70'
+	option ip '10.10.55.70'
+	option leasetime '12h'
+	option interface 'trusted'
+
+config host
+	option name 'sync.home.arpa'
+	option mac '02:00:00:00:55:13'
+	option ip '10.10.55.13'
+	option leasetime '12h'
+	option interface 'trusted'
+
+config host
+	option name 'homeassistant'
+	option ip '10.10.55.71'
+	list mac '02:00:00:00:55:71'
+
+# Quarantine uses external malware-filtering DNS instead of internal Pi-hole
+config dhcp 'quarantine'
+	option interface 'quarantine'
+	option start '100'
+	option limit '100'
+	option leasetime '12h'
+	list dhcp_option '6,1.1.1.2'
+
+config dhcp 'mgmt'
+	option interface 'mgmt'
+	option start '100'
+	option limit '100'
+	option leasetime '12h'
+	list dhcp_option '6,10.10.99.11'
+
+config host
+	option name 'pihole.home.arpa'
+	option mac '02:00:00:00:99:11'
+	option ip '10.10.99.11'
+	option leasetime '12h'
+	option interface 'mgmt'
+
+config host
+	option name 'nas-01'
+	option mac '02:00:00:00:99:05'
+	option ip '10.10.99.5'
+	option leasetime '12h'
+	option interface 'mgmt'
+
+config host
+	option name 'printer-01'
+	option mac '02:00:00:00:99:84'
+	option ip '10.10.99.132'
+	option leasetime '12h'
+	option interface 'mgmt'
+
+config host
+	option name 'admin-laptop-eth'
+	option mac '02:00:00:00:99:50'
+	option ip '10.10.99.50'
+	option leasetime '12h'
+	option interface 'mgmt'
+
+config host
+	option name 'admin-laptop-wifi'
+	option mac '02:00:00:00:99:51'
+	option ip '10.10.99.51'
+	option leasetime '12h'
+	option interface 'mgmt'
+
+# Representative IoT static reservations (additional smart lighting omitted for brevity)
+config host
+	option name 'iot-light-01'
+	option dns '1'
+	option ip '10.10.20.129'
+	option mac '02:00:00:00:20:81'
+
+config host
+	option name 'iot-light-02'
+	option dns '1'
+	option ip '10.10.20.130'
+	option mac '02:00:00:00:20:82'
