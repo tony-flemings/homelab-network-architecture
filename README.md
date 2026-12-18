@@ -27,4 +27,4 @@ Sanitized reference templates and design notes for a self-hosted home network bu
 - `pihole/` — Placeholder local DNS records (`home.arpa`)
 - `services/` — Role notes for PVE, PostgreSQL, Plex, and Home Assistant with local LLM integration
 
-![Mermaid diagram of architecture](images/flow.png)
+![Mermaid diagram of architecture](diagram.svg)
