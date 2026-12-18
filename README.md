@@ -26,3 +26,5 @@ Sanitized reference templates and design notes for a self-hosted home network bu
 - `openwrt/` — Sanitized interface, VLAN, DHCP, and firewall zone templates
 - `pihole/` — Placeholder local DNS records (`home.arpa`)
 - `services/` — Role notes for PVE, PostgreSQL, Plex, and Home Assistant with local LLM integration
+
+![Mermaid diagram of architecture](images/flow.png)
